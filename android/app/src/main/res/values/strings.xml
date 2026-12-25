@@ -1,7 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">PulseAudio</string>
-    <string name="title_activity_main">PulseAudio</string>
-    <string name="package_name">com.pulseaudio.app</string>
-    <string name="custom_url_scheme">com.pulseaudio.app</string>
+    <string name="app_name">DynamicBar</string>
+    <string name="title_activity_main">DynamicBar</string>
+    <string name="package_name">com.dynamicbar.app</string>
+    <string name="custom_url_scheme">com.dynamicbar.app</string>
+    <string name="media_monitor_label">DynamicBar Media Monitor</string>
+    <string name="overlay_channel_name">DynamicBar playback</string>
 </resources>

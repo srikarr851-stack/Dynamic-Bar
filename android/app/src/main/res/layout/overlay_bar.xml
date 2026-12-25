@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Floating Dynamic Bar overlay. Inflated by DynamicBarOverlayService.
+     Collapsed = pill (thumb + marquee title + waveform bars + play/pause).
+     Expanded = card (art, metadata, seek fill, prev/play/next). Tap toggles. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/overlayRoot"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- ── COLLAPSED PILL ─────────────────────────────────────────────── -->
+    <LinearLayout
+        android:id="@+id/collapsedBar"
+        android:layout_width="wrap_content"
+        android:layout_height="56dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/bg_pill"
+        android:gravity="center_vertical"
+        android:minWidth="216dp"
+        android:orientation="horizontal"
+        android:paddingLeft="7dp"
+        android:paddingRight="7dp">
+
+        <ImageView
+            android:id="@+id/thumbCollapsed"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_thumb"
+            android:contentDescription="Album art"
+            android:scaleType="centerCrop"
+            android:src="@mipmap/ic_launcher" />
+
+        <TextView
+            android:id="@+id/titleCollapsed"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:layout_weight="1"
+            android:ellipsize="marquee"
+            android:marqueeRepeatLimit="marquee_forever"
+            android:singleLine="true"
+            android:textColor="#F4F4F6"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="8dp"
+            android:layout_marginRight="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/waveBar1"
+                android:layout_width="3dp"
+                android:layout_height="16dp"
+                android:background="@drawable/bg_wave_bar" />
+
+            <View
+                android:id="@+id/waveBar2"
+                android:layout_width="3dp"
+                android:layout_height="16dp"
+                android:layout_marginLeft="3dp"
+                android:background="@drawable/bg_wave_bar" />
+
+            <View
+                android:id="@+id/waveBar3"
+                android:layout_width="3dp"
+                android:layout_height="16dp"
+                android:layout_marginLeft="3dp"
+                android:background="@drawable/bg_wave_bar" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnCollapsedPlay"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:layout_marginLeft="4dp"
+            android:background="@drawable/bg_circle_button"
+            android:contentDescription="Play or pause"
+            android:padding="11dp"
+            android:src="@drawable/ic_play"
+            android:tint="#F4F4F6" />
+    </LinearLayout>
+
+    <!-- ── EXPANDED CARD ──────────────────────────────────────────────── -->
+    <LinearLayout
+        android:id="@+id/expandedBar"
+        android:layout_width="308dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/bg_expanded"
+        android:orientation="vertical"
+        android:padding="14dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/thumbExpanded"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_thumb"
+                android:contentDescription="Album art"
+                android:scaleType="centerCrop"
+                android:src="@mipmap/ic_launcher" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/titleExpanded"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="#F4F4F6"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/artistExpanded"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="#A7A7B3"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/sourceExpanded"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:fontFamily="monospace"
+                    android:textColor="#FF4D00"
+                    android:textSize="10sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/seekTrack"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_seek_track">
+
+            <View
+                android:id="@+id/seekFill"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_seek_fill" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnPrev"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_circle_button"
+                android:contentDescription="Previous track"
+                android:padding="11dp"
+                android:src="@drawable/ic_prev"
+                android:tint="#F4F4F6" />
+
+            <ImageButton
+                android:id="@+id/btnExpandedPlay"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:layout_marginLeft="18dp"
+                android:layout_marginRight="18dp"
+                android:background="@drawable/bg_circle_button"
+                android:contentDescription="Play or pause"
+                android:padding="16dp"
+                android:src="@drawable/ic_play"
+                android:tint="#F4F4F6" />
+
+            <ImageButton
+                android:id="@+id/btnNext"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_circle_button"
+                android:contentDescription="Next track"
+                android:padding="11dp"
+                android:src="@drawable/ic_next"
+                android:tint="#F4F4F6" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
