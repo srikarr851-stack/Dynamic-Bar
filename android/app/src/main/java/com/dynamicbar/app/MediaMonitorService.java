@@ -213,7 +213,7 @@ public class MediaMonitorService extends NotificationListenerService {
 
             @Override
             public void onSessionDestroyed() {
-                callbacks.remove(controller);
+                registrations.remove(controller.getSessionToken());
                 refreshSessions();
             }
         };
