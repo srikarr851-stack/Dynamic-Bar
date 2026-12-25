@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0E0E10" />
+    <meta name="description" content="PulseAudio — tactile hardware music player with Dynamic Bar and native background playback." />
+    <title>PulseAudio — Dynamic Bar Player</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E0E10'/%3E%3Crect x='6' y='13' width='3' height='6' fill='%23FF4D00'/%3E%3Crect x='11' y='9' width='3' height='14' fill='%23F4F4F6'/%3E%3Crect x='16' y='11' width='3' height='10' fill='%23F4F4F6'/%3E%3Crect x='21' y='7' width='3' height='18' fill='%23FF4D00'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- ══════════ TOP HARDWARE BAR ══════════ -->
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </span>
+          <span class="brand-word">PULSE<span>AUDIO</span></span>
+          <span class="brand-tag">UNIT·01</span>
+        </div>
+
+        <div class="topbar-status" aria-live="polite">
+          <span class="led" id="engineLed"></span>
+          <span class="mono-label">ENGINE</span>
+          <strong id="engineLabel">WEB</strong>
+          <span class="sep"></span>
+          <span class="mono-label">STATE</span>
+          <strong id="stateLabel">IDLE</strong>
+          <span class="sep hide-sm"></span>
+          <span class="mono-label hide-sm">CLOCK</span>
+          <strong id="clockLabel" class="hide-sm">00:00:00</strong>
+        </div>
+
+        <div class="topbar-actions">
+          <label class="btn-upload" for="fileInput" title="Play a local audio file">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M4 21h16"/></svg>
+            <span>LOAD FILE</span>
+          </label>
+          <input id="fileInput" type="file" accept="audio/*" multiple hidden />
+          <button class="btn-icon" id="expandTopBtn" type="button" aria-label="Expand Dynamic Bar" title="Expand player">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ══════════ MAIN WORKSPACE ══════════ -->
+      <main class="workspace">
+        <!-- QUEUE RAIL -->
+        <aside class="rail" aria-label="Playlist">
+          <div class="rail-head">
+            <span class="mono-label">QUEUE / PLAYLIST</span>
+            <span class="rail-count" id="queueCount">04 TRK</span>
+          </div>
+          <ol class="queue" id="queueList"></ol>
+          <div class="rail-foot">
+            <span class="mono-label">LOCAL DEMOS · WAV · 22.05kHz</span>
+            <span class="rail-foot-note">Drop files via LOAD FILE ↑</span>
+          </div>
+        </aside>
+
+        <!-- STAGE -->
+        <section class="stage" aria-label="Now playing">
+          <div class="stage-crumb">
+            <span>UNIT 01</span><span class="crumb-sep">/</span>
+            <span>NOW PLAYING</span><span class="crumb-sep">/</span>
+            <span id="crumbTrack">TRK 01 — 04</span>
+          </div>
+
+          <div class="stage-grid">
+            <!-- ART PLATE -->
+            <div class="art-plate" id="artPlate">
+              <span class="screw tl" aria-hidden="true"></span>
+              <span class="screw tr" aria-hidden="true"></span>
+              <span class="screw bl" aria-hidden="true"></span>
+              <span class="screw br" aria-hidden="true"></span>
+              <div class="vinyl" id="vinyl" aria-hidden="true"></div>
+              <img id="stageArt" src="/art/signal-drift.svg" alt="Album artwork" />
+              <div class="art-plate-bar">
+                <span id="artPlateLabel">SIDE A · 33⅓</span>
+                <span class="led led-orange" id="artLed"></span>
+              </div>
+            </div>
+
+            <!-- META + TRANSPORT -->
+            <div class="stage-meta">
+              <p class="kicker" id="metaKicker">PULSE LAB — SYNTH SERIES</p>
+              <h1 id="metaTitle">Signal Drift</h1>
+              <p class="meta-artist" id="metaArtist">Pulse Lab</p>
+
+              <div class="wave-wrap">
+                <canvas id="waveCanvas" height="72" aria-label="Waveform progress — click to seek"></canvas>
+                <div class="wave-times">
+                  <span id="timeNow">0:00</span>
+                  <span id="timeTotal">0:00</span>
+                </div>
+              </div>
+
+              <div class="transport">
+                <button class="t-btn" id="prevBtn" type="button" aria-label="Previous track">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>
+                </button>
+                <button class="t-btn t-play" id="playBtn" type="button" aria-label="Play or pause">
+                  <svg id="playIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+                  <svg id="pauseIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+                </button>
+                <button class="t-btn" id="nextBtn" type="button" aria-label="Next track">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg>
+                </button>
+                <button class="t-btn t-loop" id="loopBtn" type="button" aria-label="Loop mode" title="Loop: off">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                  <span class="loop-badge" id="loopBadge" hidden>1</span>
+                </button>
+                <div class="vol">
+                  <span class="mono-label">VOL</span>
+                  <input id="volSlider" type="range" min="0" max="100" value="80" aria-label="Volume" />
+                </div>
+              </div>
+
+              <div class="spec-strip" id="specStrip">
+                <div><span>BPM</span><strong id="specBpm">128</strong></div>
+                <div><span>KEY</span><strong id="specKey">A MIN</strong></div>
+                <div><span>FORMAT</span><strong id="specFmt">WAV</strong></div>
+                <div><span>LEN</span><strong id="specLen">—</strong></div>
+                <div><span>CH</span><strong>MONO</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="status-line" id="statusLine">READY — PRESS PLAY OR TAP A TRACK IN THE QUEUE.</p>
+        </section>
+      </main>
+
+      <!-- ══════════ DYNAMIC BAR (floating pill → expanded card) ══════════ -->
+      <div class="bar-scrim" id="barScrim" hidden></div>
+      <section class="dynamic-bar" id="dynamicBar" aria-label="Mini player">
+        <!-- COLLAPSED PILL -->
+        <div class="bar-collapsed" id="barCollapsed">
+          <button class="bar-thumb" id="barThumbBtn" type="button" aria-label="Expand player">
+            <img id="barArt" src="/art/signal-drift.svg" alt="" />
+            <span class="thumb-ring" aria-hidden="true"></span>
+          </button>
+          <button class="bar-text" id="barTextBtn" type="button" aria-label="Expand player">
+            <span class="bar-marquee"><span id="barTitle">Signal Drift</span></span>
+            <span class="bar-sub" id="barArtist">Pulse Lab</span>
+          </button>
+          <div class="bar-wave" id="barWave" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <span class="bar-time" id="barTime">0:00</span>
+          <button class="bar-play" id="barPlayBtn" type="button" aria-label="Play or pause">
+            <svg id="barPlayIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <svg id="barPauseIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+          </button>
+          <button class="bar-expand" id="barExpandBtn" type="button" aria-label="Expand player">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+          </button>
+        </div>
+
+        <!-- EXPANDED CARD -->
+        <div class="bar-expanded" id="barExpanded" aria-hidden="true">
+          <div class="exp-head">
+            <span class="mono-label">DYNAMIC BAR · EXPANDED</span>
+            <button class="btn-icon" id="barCollapseBtn" type="button" aria-label="Collapse player">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="exp-body">
+            <div class="exp-art">
+              <span class="screw tl" aria-hidden="true"></span>
+              <span class="screw tr" aria-hidden="true"></span>
+              <span class="screw bl" aria-hidden="true"></span>
+              <span class="screw br" aria-hidden="true"></span>
+              <img id="expArt" src="/art/signal-drift.svg" alt="Album artwork" />
+            </div>
+            <div class="exp-meta">
+              <p class="kicker" id="expKicker">PULSE LAB — SYNTH SERIES</p>
+              <h2 id="expTitle">Signal Drift</h2>
+              <p class="meta-artist" id="expArtist">Pulse Lab</p>
+              <div class="exp-progress">
+                <input id="expSeek" type="range" min="0" max="1000" value="0" aria-label="Seek" />
+                <div class="wave-times">
+                  <span id="expTimeNow">0:00</span>
+                  <span id="expTimeTotal">0:00</span>
+                </div>
+              </div>
+              <div class="transport exp-transport">
+                <button class="t-btn" id="expPrevBtn" type="button" aria-label="Previous track">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg>
+                </button>
+                <button class="t-btn t-play" id="expPlayBtn" type="button" aria-label="Play or pause">
+                  <svg id="expPlayIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+                  <svg id="expPauseIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+                </button>
+                <button class="t-btn" id="expNextBtn" type="button" aria-label="Next track">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg>
+                </button>
+                <button class="t-btn t-loop" id="expLoopBtn" type="button" aria-label="Loop mode" title="Loop: off">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                  <span class="loop-badge" id="expLoopBadge" hidden>1</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#18181C"/>
+  <g fill="none" stroke="#2A2A32" stroke-width="1">
+    <circle cx="200" cy="190" r="150"/><circle cx="200" cy="190" r="118"/>
+    <circle cx="200" cy="190" r="86"/><circle cx="200" cy="190" r="54"/>
+  </g>
+  <path d="M200 40 A150 150 0 0 1 350 190" fill="none" stroke="#FF4D00" stroke-width="3"/>
+  <path d="M200 104 A86 86 0 0 1 286 190" fill="none" stroke="#F4F4F6" stroke-width="2"/>
+  <circle cx="200" cy="190" r="8" fill="#FF4D00"/>
+  <g stroke="#55555F" stroke-width="1">
+    <line x1="200" y1="40" x2="200" y2="340"/><line x1="50" y1="190" x2="350" y2="190"/>
+  </g>
+  <text x="200" y="362" text-anchor="middle" font-family="monospace" font-size="13" letter-spacing="4" fill="#8A8A96">GLASS FREQUENCY</text>
+</svg>
