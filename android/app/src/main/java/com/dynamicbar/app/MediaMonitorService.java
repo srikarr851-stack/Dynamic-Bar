@@ -5,6 +5,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.media.MediaMetadata;
 import android.media.session.MediaController;
+import android.media.session.MediaSession;
 import android.media.session.MediaSessionManager;
 import android.media.session.PlaybackState;
 import android.os.Handler;
@@ -57,11 +58,18 @@ public class MediaMonitorService extends NotificationListenerService {
 
     private final Map<MediaSession.Token, Registration> registrations = new HashMap<>();
 
-    private final MediaSessionManager.OnActiveSessionsChangedListener sessionsChangedListener =
-            controllers -> refreshSessions();
-
     /** Debounced refresh triggered by media notifications appearing/disappearing. */
     private final Runnable refreshRunnable = this::refreshSessions;
+
+    /** Periodic re-enumeration so sessions that start without a controller
+     *  callback are still discovered promptly. */
+    private final Runnable pollRunnable = new Runnable() {
+        @Override
+        public void run() {
+            refreshSessions();
+            mainHandler.postDelayed(this, 5000);
+        }
+    };
 
     @Override
     public void onListenerConnected() {
@@ -72,25 +80,16 @@ public class MediaMonitorService extends NotificationListenerService {
             Log.w(TAG, "MediaSessionManager unavailable on this device");
             return;
         }
-        try {
-            sessionManager.addOnActiveSessionsChangedListener(sessionsChangedListener, mainHandler);
-        } catch (Exception e) {
-            Log.w(TAG, "Failed to register active-sessions listener", e);
-        }
         refreshSessions();
+        mainHandler.removeCallbacks(pollRunnable);
+        mainHandler.postDelayed(pollRunnable, 5000);
     }
 
     @Override
     public void onListenerDisconnected() {
         Log.i(TAG, "Notification listener disconnected");
         mainHandler.removeCallbacks(refreshRunnable);
-        if (sessionManager != null) {
-            try {
-                sessionManager.removeOnActiveSessionsChangedListener(sessionsChangedListener);
-            } catch (Exception ignored) {
-                // already removed
-            }
-        }
+        mainHandler.removeCallbacks(pollRunnable);
         unregisterAllCallbacks();
         MediaState.get().clear();
         super.onListenerDisconnected();
@@ -99,6 +98,7 @@ public class MediaMonitorService extends NotificationListenerService {
     @Override
     public void onDestroy() {
         mainHandler.removeCallbacks(refreshRunnable);
+        mainHandler.removeCallbacks(pollRunnable);
         unregisterAllCallbacks();
         super.onDestroy();
     }
