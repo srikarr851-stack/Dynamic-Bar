@@ -39,7 +39,15 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          set +e
+          ./gradlew assembleDebug --console=plain 2>&1 | tee /tmp/gradle.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo "=== GRADLE FAILURE SUMMARY ==="
+            grep -n -i -E "error:|FAILED|What went wrong|Execution failed|Could not resolve|e: " /tmp/gradle.log | head -n 30 | while IFS= read -r line; do echo "::error::$line"; done
+            tail -n 40 /tmp/gradle.log
+            exit "$status"
+          fi
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
